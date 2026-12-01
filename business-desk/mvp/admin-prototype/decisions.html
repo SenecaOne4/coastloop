@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoastLoop Admin — Decisions (MVP Prototype)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0e;color:#ece7da;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid #26262e;background:#101014}
+.logo{font-weight:700;letter-spacing:.18em;color:#c9a227}
+.pill{font-size:12px;border:1px solid #c9a227;color:#c9a227;border-radius:99px;padding:3px 10px}
+main{max-width:880px;margin:0 auto;padding:22px}
+.proto{background:#241f0d;border:1px solid #c9a227;color:#e8d9a0;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5}
+.switcher{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.switcher button{background:transparent;color:#ece7da;border:1px solid #3a3a44;border-radius:99px;padding:7px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.switcher button.on{border-color:#c9a227;color:#c9a227}
+.card{background:#141419;border:1px solid #26262e;border-radius:12px;padding:22px}
+.card h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#c9a227;margin:0 0 6px}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin:4px 0 8px}
+.now{font-size:14px;color:#9b9587;line-height:1.5;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opts button{background:#c9a227;color:#111;border:0;border-radius:10px;padding:16px;font-weight:700;cursor:pointer;font-size:16px;text-align:left}
+.opts button.ghost{background:transparent;color:#ece7da;border:1px solid #3a3a44}
+.opts button small{display:block;font-weight:400;font-size:13px;opacity:.75;margin-top:3px}
+.applied{display:none;margin-top:16px;border:1px solid #57d38c;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.55}
+.applied b{color:#57d38c}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.nav button{background:transparent;color:#ece7da;border:1px solid #3a3a44;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.count{font-size:12px;color:#9b9587;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:10px}
+</style></head><body>
+<header><div class="logo">COASTLOOP ADMIN — DECISIONS</div><span class="pill">MVP PROTOTYPE</span></header>
+<main>
+<p class="proto"><b>Decision surface (Seneca's standing pattern, Nov 22):</b> one page, big click-to-authorize buttons. <b>The click IS the authorization</b> — in the live wiring it applies the decision and triggers the downstream work automatically, then shows the verified result on the same card. No prose answers, no pasting results. <b>Prototype:</b> clicks are mocked — each shows exactly what the live click would apply and how it verifies. Nothing here changes live data.</p>
+
+<div class="switcher" id="switcher"></div>
+<div id="stage"></div>
+<div class="nav"><button id="prev">← Prev decision</button><button id="next">Next decision →</button></div>
+<div class="count" id="count"></div>
+
+<script>
+const DECISIONS=[
+{id:"monthly",tab:"Monthly",q:"Monthly plan: keep $100/mo, or restructure?",
+ now:"NOW: $100/mo is LIVE (monthly v3) and HELD there by the Nov 20 decision — the restructure was proposed, not adopted. The leak on record: a monthly buyer consumes the same front-loaded produced campaign as an annual buyer.",
+ opts:[
+  {label:"Keep $100/mo",sub:"No change. Flag cleared; monthly stays as-is.",applies:["No catalog write — monthly v3 untouched.","Flag recorded DECIDED (keep) so it leaves the batch permanently."]},
+  {label:"Restructure: $150/mo + $250 setup, 6-month minimum",sub:"Quarterly billing only. Applies the Phase 1 proposal.",applies:["Retire monthly v3; insert monthly v4 at $150/30d with setup + minimum-term metadata.","Verify: public packages API read-back shows v4 terms; $100 offer gone.","Site price block regenerated for SIGNAL's surfaces."]}]},
+{id:"addon",tab:"Add-on",q:"Adopt the Priority + Refresh add-on at $1,200/yr?",
+ now:"NOW: proposed, not decided. Monthly content refresh + priority placement for annual advertisers, priced as its own package so the base offers stay clean.",
+ opts:[
+  {label:"Adopt add-on — $1,200/yr",sub:"Creates the package in the live catalog.",applies:["Insert coastloop-priority-refresh v1: $1,200 / 365d, zones scope.","Verify: public packages API read-back; honesty fields NULL.","Broker + venue kits updated with the decided add-on line."]},
+  {label:"No add-on",sub:"Flag cleared; refresh stays an internal cost line only.",applies:["No catalog write.","Flag recorded DECIDED (none) so it leaves the batch permanently."]}]},
+{id:"hostpay",tab:"Host pay",q:"Adopt host pay: $300 Founding / $200 Standard per screen per year?",
+ now:"NOW: proposed, not decided. Paid in arrears, only at ≥8 verified hours/day from the playback ledger. Cinzia is at negotiating with $0 on record; nothing is owed or promised until this is decided.",
+ opts:[
+  {label:"Adopt $300 / $200 host pay",sub:"Terms become the standing host offer.",applies:["Host terms written to the venue offer config; venue kit + host one-pager lose the 'proposed' marker.","Ledger host-pay basis confirmed: ≥8 verified hrs/day, arrears.","First-venue approach (Cinzia) can now quote the number — the approach itself still needs its own yes."]},
+  {label:"Keep host pay unpublished",sub:"Hosts are offered placement + their own promo slot, no cash figure.",applies:["No config write; kits keep the pay line as proposed/unpublished.","Flag recorded DECIDED (unpublished) so it leaves the batch permanently."]}]},
+{id:"flagship",tab:"Flagship",q:"Flagship tier: which shape, if any?",
+ now:"NOW: DO-NOT-QUOTE. The decided $2,999 standard broke the paper's flagship composition (its components exceed the bundle), so flagship was held for a re-base. Four options were costed in the pricing paper, worst cases included.",
+ opts:[
+  {label:"Option 1 — Flagship Full Stack, $4,499/yr",sub:"Standard + add-on + 2nd campaign + concierge. Net ≈$3,339 direct.",applies:["Insert flagship package at $4,499/365d with component metadata.","Verify: API read-back. Kits lose the do-not-quote marker."]},
+  {label:"Option 2 — Flagship Core, $4,199/yr",sub:"No second campaign. Net ≈$3,289 direct.",applies:["Insert flagship package at $4,199/365d with component metadata.","Verify: API read-back. Kits lose the do-not-quote marker."]},
+  {label:"Option 3 — Flagship Max, $5,799/yr",sub:"Adds a second zone. Net ≈$4,439 direct.",applies:["Insert flagship package at $5,799/365d, two-zone scope.","Verify: API read-back incl. zone links. Kits lose the do-not-quote marker."]},
+  {label:"Option 4 — No flagship",sub:"Full stack sells à la carte at list ($5,048).",applies:["No package write. Flagship removed from kits and price block permanently.","Flag recorded DECIDED (none)."]}]},
+{id:"velvetbundle",tab:"Velvet in flagship",q:"If a flagship exists: does the $1,000 first year apply inside the bundle?",
+ now:"RIDES WITH THE FLAGSHIP CARD. Velvet-in-bundle cuts year one by $1,999 (year-1 prices: Opt 1 $2,500 / Opt 2 $2,200 / Opt 3 $3,800 / Opt 4 $3,049 à la carte). Meaningless if flagship is Option 4 with no bundle — the card disables itself in that case.",
+ opts:[
+  {label:"Yes — velvet applies in flagship",sub:"Year one at the cut price; standard from year two.",applies:["Flagship package metadata: velvet_first_year true + year-1 price set.","Verify: API read-back shows both prices."]},
+  {label:"No — flagship at list from day one",sub:"Velvet stays a standard-tier offer only.",applies:["Flagship package metadata: velvet_first_year false.","Verify: API read-back."]}]},
+{id:"velvetbound",tab:"Velvet bound",q:"Bound the $1,000 first-year cohort — seats, a closing date, both, or open?",
+ now:"NOW: unbounded — the Nov 20 velvet-carpet decision carried no seat cap and no closing date (the proposal's 10 seats / Mar 1 bound did not carry over). Every new client until this is decided gets year one at $1,000.",
+ opts:[
+  {label:"Cap at 10 seats",sub:"First-year price closes when the 10th velvet term starts.",applies:["Velvet counter armed on the annual package metadata.","At cap: annual v3 retires, standard becomes the entry offer; verified by API read-back."]},
+  {label:"Close March 1, 2027",sub:"Date bound only.",applies:["Velvet closing date written to package metadata; scheduled retirement armed.","Site price block gains the closing date."]},
+  {label:"Both — 10 seats or Mar 1, first hit",sub:"The proposal's original bound.",applies:["Counter + date both armed; first trigger retires the velvet offer.","Verify: metadata read-back shows both bounds."]},
+  {label:"Leave it open",sub:"Velvet carpet stays out until a later decision.",applies:["No write. Flag recorded DECIDED (open) so it leaves the batch until reopened deliberately."]}]}
+];
+let cur=0; const decided={};
+const stage=document.getElementById('stage'), sw=document.getElementById('switcher');
+function render(){
+ sw.innerHTML=DECISIONS.map((d,i)=>`<button class="${i===cur?'on':''}" onclick="go(${i})">${d.tab}${decided[d.id]?' ✓':''}</button>`).join('');
+ const d=DECISIONS[cur];
+ stage.innerHTML=`<div class="card"><h2>Decision ${cur+1} of ${DECISIONS.length} — ${d.tab}</h2><div class="q">${d.q}</div><div class="now">${d.now}</div>
+ <div class="opts">${d.opts.map((o,i)=>`<button class="${i>0?'ghost':''}" onclick="pick(${i})">${o.label}<small>${o.sub}</small></button>`).join('')}</div>
+ <div class="applied" id="applied"></div></div>`;
+ document.getElementById('count').textContent=`${Object.keys(decided).length} of ${DECISIONS.length} decided`;
+ if(decided[d.id]!==undefined) showApplied(decided[d.id]);
+}
+function go(i){cur=(i+DECISIONS.length)%DECISIONS.length;render();}
+function pick(i){decided[DECISIONS[cur].id]=i;render();}
+function showApplied(i){
+ const o=DECISIONS[cur].opts[i], a=document.getElementById('applied');
+ a.style.display='block';
+ a.innerHTML=`<b>✓ CLICK = AUTHORIZATION (mocked in prototype).</b> Live, this click applies:<br>`+o.applies.map(x=>'• '+x).join('<br>');
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+render();
+</script>
+</main></body></html>

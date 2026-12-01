@@ -1,5 +1,5 @@
 # Package Catalog Spec — decided pricing, ready to apply on GO (LEDGER, Nov 21, 2026)
-**Status: SPEC ONLY — no live data changed. Applies the Nov 20 decision (velvet first year $1,000; standard $2,999) to the `advertising_packages` catalog the moment management gives the deploy go. Written against the LIVE schema and rows, read Nov 21 (SELECT-only).**
+**Status: EXECUTED Nov 21, 2026, 09:20 EST — fired on Seneca's ox-class authorization (via the desk). Verified by public API read-back: annual v3 First Year $1,000/365d + coastloop-standard v1 $2,999/365d live, annual v1/v2 twins retired, monthly v3 $100 held, delivery fields NULL. New package ids: annual v3 `ebc2ee85-76f9-4e48-962e-5dc9c6bf3dff`, standard v1 `4a0ff686-6739-4a33-a6cd-e7e144bfd9de`. Originally written as a ready-on-GO spec against the LIVE schema and rows (SELECT-only).**
 
 ## Live state this spec starts from (verified Nov 21, 2026)
 | package_key | version | price | term | coverage | status |
